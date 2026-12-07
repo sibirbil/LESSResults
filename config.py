@@ -77,11 +77,12 @@ XGB_GRID = {
 }
 
 # The tree consequents and the fuzzy clustering are seeded so that a recorded
-# score is reproducible.
+# score is reproducible. The tree consequents are capped at depth 8, the depth
+# the RF baseline selects on almost every problem.
 TSK_GRID = {
     "consequent": [Ridge(),
-                   DecisionTreeRegressor(random_state=RANDOM_STATE),
-                   RandomForestRegressor(random_state=RANDOM_STATE)],
+                   DecisionTreeRegressor(max_depth=8, random_state=RANDOM_STATE),
+                   RandomForestRegressor(max_depth=8, random_state=RANDOM_STATE)],
     "n_cluster": [5, 10, 20],
     "fuzzy_index": [2.0, "auto"],
     "random_state": [RANDOM_STATE],
