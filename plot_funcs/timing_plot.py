@@ -56,7 +56,7 @@ def plot_timing_results():
 
         # Combined plot for LESS-A and LESS-B, fit and predict on one axis.
         # The fit curves are the sweep; the predict curves come from the same
-        # models, measured on all n.
+        # models, measured on the test part.
         less_predict = data.get("_less_predict", {})
 
         def _curve(model_key):
@@ -81,12 +81,12 @@ def plot_timing_results():
                         alpha=0.9 if style == "-" else 0.65)
 
             ax.set_yscale("log")
-            ax.set_xlabel("Number of Subsets", fontsize=16)
-            ax.set_ylabel("Time (seconds, log scale)", fontsize=16)
-            ax.set_title(f"{display_name(problem_name)}: LESS Fit and Predict", fontsize=18)
-            ax.tick_params(labelsize=14)
+            ax.set_xlabel("Number of Subsets", fontsize=20)
+            ax.set_ylabel("Time (seconds, log scale)", fontsize=20)
+            ax.set_title(f"{display_name(problem_name)}: LESS Fit and Predict", fontsize=22)
+            ax.tick_params(labelsize=18)
             ax.grid(True, which="both", ls="--", linewidth=0.5)
-            ax.legend(fontsize=14)
+            ax.legend(fontsize=18)
             fig.tight_layout()
             combined_plot_path = os.path.join(plot_dir, f"{problem_name}_less_timing.png")
             fig.savefig(combined_plot_path, dpi=150)
@@ -117,10 +117,10 @@ def plot_timing_results():
             for i, (f, p_) in enumerate(zip(df["time"], df["predict"])):
                 if f < FLOOR:
                     ax.text(i - w / 2, FLOOR * 1.15, "<1ms", ha="center",
-                            fontsize=11, rotation=90)
+                            fontsize=14, rotation=90)
                 if p_ < FLOOR:
                     ax.text(i + w / 2, FLOOR * 1.15, "<1ms", ha="center",
-                            fontsize=11, rotation=90)
+                            fontsize=14, rotation=90)
 
             # Reference lines for LESS-A and LESS-B at n_subsets=20: fit dashed,
             # predict dotted.
@@ -139,13 +139,13 @@ def plot_timing_results():
 
             ax.set_yscale("log")
             ax.set_xticks(list(x))
-            ax.set_xticklabels(df["model"], fontsize=18)
+            ax.set_xticklabels(df["model"], fontsize=22)
             ax.set_xlim(-0.8, len(df) - 0.2)
-            ax.set_ylabel("Time (seconds, log scale)", fontsize=18)
+            ax.set_ylabel("Time (seconds, log scale)", fontsize=22)
             ax.set_xlabel("")
-            ax.set_title(f"{display_name(problem_name)}: Fit and Predict", fontsize=20)
-            ax.tick_params(axis="y", labelsize=16)
-            ax.legend(fontsize=12, ncol=2)
+            ax.set_title(f"{display_name(problem_name)}: Fit and Predict", fontsize=24)
+            ax.tick_params(axis="y", labelsize=20)
+            ax.legend(fontsize=17, ncol=2)
             fig.tight_layout()
             other_plot_path = os.path.join(plot_dir, f"{problem_name}_other_models_timing.png")
             fig.savefig(other_plot_path, dpi=150)

@@ -1,7 +1,12 @@
 """Measures fit and predict times of each model on a few problems.
 
-Uses a monotonic clock, repeats every fit and keeps the median, and refuses to
-start when the machine is busy. Results go to logs/timing/.
+Every model runs with its package defaults, with three exceptions: MLP gets
+max_iter=5000, TSK has no default consequent and gets a default RF, and RF, KNN
+and the RF in TSK get n_jobs=-1 so that every model uses all cores. Fit is
+timed on the training part of the first outer fold of the main comparison and
+predict on its test part. Uses a monotonic clock, repeats every fit and keeps
+the median, and refuses to start when the machine is busy. Results go to
+logs/timing/.
 
     PYTHONPATH=. python script_funcs/timing.py [--datasets energy] [--repeats 3]
 """
@@ -16,6 +21,7 @@ import psutil
 from less import LESSARegressor, LESSBRegressor
 from lightgbm import LGBMRegressor
 from sklearn.base import clone
+from sklearn.model_selection import GroupKFold, KFold
 from sklearn.compose import TransformedTargetRegressor
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.gaussian_process import GaussianProcessRegressor
@@ -25,7 +31,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 from xgboost import XGBRegressor
 
+from config import N_OUT_CV, RANDOM_STATE
 from src.datasets import casp, ctslices, energy, housing
+from src.problems import ALL_PROBLEMS, ROW_IDENTITY, row_identity_groups
 from src.models.locreg import LocalRegression
 from src.models.magging import Magging
 from src.models.tsk import TSKRegressorPipeline
@@ -49,9 +57,9 @@ LESS_MODELS = {
 }
 
 OTHER_MODELS = {
-    "TSK": TSKRegressorPipeline(consequent=RandomForestRegressor()),
-    "RF": RandomForestRegressor(),
-    "KNN": KNeighborsRegressor(),
+    "TSK": TSKRegressorPipeline(consequent=RandomForestRegressor(n_jobs=-1)),
+    "RF": RandomForestRegressor(n_jobs=-1),
+    "KNN": KNeighborsRegressor(n_jobs=-1),
     # max_iter=5000 so the optimiser converges.
     "MLP": MLPRegressor(max_iter=5000),
     "LOCR": LocalRegression(),
@@ -74,34 +82,30 @@ STRUCTURAL = {
 BUSY_LIMIT = 50
 
 
-# The results file a dataset's best parameters come from. Only the name differs.
+# The results file of the main comparison for each dataset.
 RESULT_NAME = {"energy": "ENERGY", "housing": "HOUSING",
                "ctslices": "CTSLICES_GROUPED", "casp": "CASP"}
 RESULT_DIR = "logs/results"
+PROTOCOL = {
+    "parameters": "package defaults; MLP max_iter=5000",
+    "threads": "all cores (n_jobs=-1 for RF, KNN and the RF in TSK; "
+               "LESS local_n_jobs=-1; XGBoost and LightGBM defaults)",
+    "split": "first outer fold of the main comparison: fit on its training "
+             "part, predict on its test part",
+}
 
 
-def _best_params(dataset_name, model_name):
-    """The configuration the nested CV selected for this model and dataset.
-
-    The most frequent setting across the outer folds is used, with ties going
-    to the earliest fold. Returns None when no selection is recorded.
-    """
-    path = os.path.join(RESULT_DIR, f"{RESULT_NAME[dataset_name]}.json")
-    if not os.path.exists(path):
-        return None
-    with open(path) as fh:
-        metrics = json.load(fh).get("_metrics", {}).get(model_name, {})
-    seen = {}
-    for fold in sorted(metrics, key=lambda k: int(k)):
-        bp = metrics[fold].get("best_params")
-        if not bp:
-            continue
-        key = tuple(sorted((k, str(v)) for k, v in bp.items()))
-        seen.setdefault(key, [0, bp])
-        seen[key][0] += 1
-    if not seen:
-        return None
-    return max(seen.values(), key=lambda c: c[0])[1]
+def _first_outer_fold(dataset_name, X):
+    """Train and test indices of the first outer fold of the main comparison."""
+    _, group_spec = ALL_PROBLEMS[RESULT_NAME[dataset_name]]
+    if group_spec is None:
+        splitter = KFold(n_splits=N_OUT_CV, shuffle=True, random_state=RANDOM_STATE)
+        return next(splitter.split(X))
+    if group_spec is ROW_IDENTITY:
+        groups = row_identity_groups(X)
+    else:
+        groups = group_spec(DATA_DIR)
+    return next(GroupKFold(n_splits=N_OUT_CV).split(X, groups=groups))
 
 
 def _ran_in_comparison(dataset_name, model_name):
@@ -164,6 +168,12 @@ def run_timing_experiment(datasets, repeats):
             )
             continue
 
+        train, test = _first_outer_fold(dataset_name, X)
+        take = (lambda a, i: a.iloc[i]) if hasattr(X, "iloc") else (lambda a, i: a[i])
+        X_test = take(X, test)
+        X, y = take(X, train), take(y, train)
+        print(f"  fit on {len(train)} rows, predict on {len(test)} rows")
+
         output_path = os.path.join(LOG_DIR, f"{dataset_name.upper()}.json")
         if os.path.exists(output_path):
             with open(output_path) as fh:
@@ -172,6 +182,8 @@ def run_timing_experiment(datasets, repeats):
                   f"entries already recorded")
         else:
             dataset_results = {}
+        dataset_results["_protocol"] = {**PROTOCOL, "n_train": len(train),
+                                        "n_test": len(test)}
 
         # --- Time LESS Models ---
         for model_name, model_class in LESS_MODELS.items():
@@ -205,7 +217,7 @@ def run_timing_experiment(datasets, repeats):
                     f"{model_name}_n_subsets_{n_subsets}"] = runs
                 # Predict time is recorded as well.
                 start = time.perf_counter()
-                box["model"].predict(X)
+                box["model"].predict(X_test)
                 dataset_results.setdefault("_less_predict", {}).setdefault(
                     model_name, {})[f"n_subsets_{n_subsets}"] = \
                     time.perf_counter() - start
@@ -231,25 +243,6 @@ def run_timing_experiment(datasets, repeats):
                 _save(output_path, dataset_results)
                 continue
 
-            chosen = _best_params(dataset_name, model_name)
-            if chosen:
-                # An estimator-valued hyperparameter is stored as its repr, and a
-                # repr is not an estimator. TSK's consequent is the only one; it
-                # is dropped and the constructed consequent is timed.
-                dropped = {k: v for k, v in chosen.items()
-                           if isinstance(v, str) and v.endswith(")")}
-                chosen = {k: v for k, v in chosen.items() if k not in dropped}
-                for k, v in dropped.items():
-                    print(f"      keeping constructed {k} ({v})")
-                try:
-                    estimator = clone(estimator).set_params(**chosen)
-                    print(f"      best params: {chosen}")
-                    dataset_results.setdefault("_params", {})[model_name] = chosen
-                except ValueError as exc:
-                    print(f"      keeping defaults, {exc}")
-            else:
-                print("      no recorded selection, keeping package defaults")
-
             fitted = {}
 
             def fit_once(est=estimator, box=fitted):
@@ -268,7 +261,7 @@ def run_timing_experiment(datasets, repeats):
             # Methods such as LocR and KNN do most of their work at predict
             # time, so predict time is recorded alongside fit time.
             start = time.perf_counter()
-            fitted["model"].predict(X)
+            fitted["model"].predict(X_test)
             predict_time = time.perf_counter() - start
             print(f"      Predict time: {predict_time:.4f} s")
             dataset_results.setdefault("_predict", {})[model_name] = predict_time
