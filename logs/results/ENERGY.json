@@ -12,10 +12,10 @@
     "4": 5934.539631056153
   },
   "TSK": {
-    "1": 5954.214372839695,
-    "2": 5304.454939246499,
-    "3": 5216.800067064966,
-    "4": 4598.911071906523
+    "1": 8173.48975278548,
+    "2": 7668.213225918888,
+    "3": 7552.687298655855,
+    "4": 6497.175184371488
   },
   "LOCR": {
     "1": 6208.986598107551,
@@ -542,40 +542,15 @@
     },
     "TSK": {
       "1": {
-        "mse": 5954.214372839695,
-        "rmse": 77.16355598881958,
-        "mae": 37.52042964801115,
-        "r2": 0.46225279870017877,
-        "refit_time": 3859.593108892441,
-        "grid_time": 2451.9973169160075,
-        "predict_time": 0.07459799997741356,
+        "mse": 8173.48975278548,
+        "rmse": 90.40735452818802,
+        "mae": 48.801820640818036,
+        "r2": 0.261821801468502,
+        "refit_time": 289.991073846817,
+        "grid_time": 1014.619352958005,
+        "predict_time": 0.03781666699796915,
         "best_params": {
-          "consequent": "RandomForestRegressor(random_state=16252329)",
-          "fuzzy_index": 2.0,
-          "n_cluster": 10,
-          "random_state": 16252329
-        },
-        "n_train": 14801,
-        "n_test": 4934,
-        "n_features": 26,
-        "grouped": false,
-        "projection": {
-          "probe": {
-            "not_probeable": "grid value consequent=Ridge() does not survive a JSON round trip"
-          },
-          "n_jobs": 5
-        }
-      },
-      "2": {
-        "mse": 5304.454939246499,
-        "rmse": 72.83168911433057,
-        "mae": 34.561815965174944,
-        "r2": 0.5143469785972816,
-        "refit_time": 795.2962486743927,
-        "grid_time": 2895.4435014170012,
-        "predict_time": 0.08816450001904741,
-        "best_params": {
-          "consequent": "RandomForestRegressor(random_state=16252329)",
+          "consequent": "RandomForestRegressor(max_depth=8, random_state=16252329)",
           "fuzzy_index": 2.0,
           "n_cluster": 20,
           "random_state": 16252329
@@ -585,24 +560,21 @@
         "n_features": 26,
         "grouped": false,
         "projection": {
-          "probe": {
-            "not_probeable": "grid value consequent=Ridge() does not survive a JSON round trip"
-          },
-          "n_jobs": 5
+          "skipped_budget": true
         }
       },
-      "3": {
-        "mse": 5216.800067064966,
-        "rmse": 72.22741908074084,
-        "mae": 34.55227002577753,
-        "r2": 0.5046237829653941,
-        "refit_time": 6289.067237138748,
-        "grid_time": 2463.2019068750087,
-        "predict_time": 0.07434450002619997,
+      "2": {
+        "mse": 7668.213225918888,
+        "rmse": 87.56833460743037,
+        "mae": 46.63394927302725,
+        "r2": 0.2979314624064271,
+        "refit_time": 266.17549085617065,
+        "grid_time": 981.7239845419972,
+        "predict_time": 0.03834516699134838,
         "best_params": {
-          "consequent": "RandomForestRegressor(random_state=16252329)",
+          "consequent": "RandomForestRegressor(max_depth=8, random_state=16252329)",
           "fuzzy_index": 2.0,
-          "n_cluster": 10,
+          "n_cluster": 20,
           "random_state": 16252329
         },
         "n_train": 14801,
@@ -610,24 +582,43 @@
         "n_features": 26,
         "grouped": false,
         "projection": {
-          "probe": {
-            "not_probeable": "grid value consequent=Ridge() does not survive a JSON round trip"
-          },
-          "n_jobs": 5
+          "skipped_budget": true
+        }
+      },
+      "3": {
+        "mse": 7552.687298655855,
+        "rmse": 86.90619827524303,
+        "mae": 48.838009516202554,
+        "r2": 0.2828129093782923,
+        "refit_time": 1.6658480167388916,
+        "grid_time": 717.9013701249933,
+        "predict_time": 0.018283458994119428,
+        "best_params": {
+          "consequent": "Ridge()",
+          "fuzzy_index": "auto",
+          "n_cluster": 20,
+          "random_state": 16252329
+        },
+        "n_train": 14801,
+        "n_test": 4934,
+        "n_features": 26,
+        "grouped": false,
+        "projection": {
+          "skipped_budget": true
         }
       },
       "4": {
-        "mse": 4598.911071906523,
-        "rmse": 67.81527167170034,
-        "mae": 33.175957748622885,
-        "r2": 0.516343904732375,
-        "refit_time": 4961.17480301857,
-        "grid_time": 2535.852624540974,
-        "predict_time": 0.07456204196205363,
+        "mse": 6497.175184371488,
+        "rmse": 80.60505681637777,
+        "mae": 46.051670216868764,
+        "r2": 0.31670816617027686,
+        "refit_time": 1.5604419708251953,
+        "grid_time": 710.9784554159996,
+        "predict_time": 0.01692537500639446,
         "best_params": {
-          "consequent": "RandomForestRegressor(random_state=16252329)",
-          "fuzzy_index": 2.0,
-          "n_cluster": 10,
+          "consequent": "Ridge()",
+          "fuzzy_index": "auto",
+          "n_cluster": 20,
           "random_state": 16252329
         },
         "n_train": 14802,
@@ -635,10 +626,7 @@
         "n_features": 26,
         "grouped": false,
         "projection": {
-          "probe": {
-            "not_probeable": "grid value consequent=Ridge() does not survive a JSON round trip"
-          },
-          "n_jobs": 5
+          "skipped_budget": true
         }
       }
     },

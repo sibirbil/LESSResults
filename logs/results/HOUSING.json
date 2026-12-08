@@ -14,8 +14,8 @@
   "TSK": {
     "1": 12.671909713220149,
     "2": 12.143099402460624,
-    "3": 25.8217319371017,
-    "4": 11.859679878614442
+    "3": 26.309096128656847,
+    "4": 16.614735926434665
   },
   "LOCR": {
     "1": 10.16453014365666,
@@ -498,9 +498,9 @@
         "rmse": 3.5597625922552965,
         "mae": 2.6717856475102244,
         "r2": 0.858916297146862,
-        "refit_time": 0.011667966842651367,
-        "grid_time": 7.961216165975202,
-        "predict_time": 0.00030629197135567665,
+        "refit_time": 0.012248754501342773,
+        "grid_time": 4.846021124991239,
+        "predict_time": 0.0002954579977085814,
         "best_params": {
           "consequent": "Ridge()",
           "fuzzy_index": 2.0,
@@ -512,10 +512,7 @@
         "n_features": 13,
         "grouped": false,
         "projection": {
-          "probe": {
-            "not_probeable": "grid value consequent=Ridge() does not survive a JSON round trip"
-          },
-          "n_jobs": 5
+          "skipped_budget": true
         }
       },
       "2": {
@@ -523,9 +520,9 @@
         "rmse": 3.4846950228765534,
         "mae": 2.449207667251121,
         "r2": 0.8299568796971388,
-        "refit_time": 0.010825872421264648,
-        "grid_time": 5.942934291961137,
-        "predict_time": 0.00024575000861659646,
+        "refit_time": 0.011630773544311523,
+        "grid_time": 4.802239707991248,
+        "predict_time": 0.00026324999635107815,
         "best_params": {
           "consequent": "Ridge()",
           "fuzzy_index": 2.0,
@@ -537,22 +534,19 @@
         "n_features": 13,
         "grouped": false,
         "projection": {
-          "probe": {
-            "not_probeable": "grid value consequent=Ridge() does not survive a JSON round trip"
-          },
-          "n_jobs": 5
+          "skipped_budget": true
         }
       },
       "3": {
-        "mse": 25.8217319371017,
-        "rmse": 5.08150882485721,
-        "mae": 2.8527301392506663,
-        "r2": 0.7162675504129765,
-        "refit_time": 0.6184442043304443,
-        "grid_time": 6.742987584031653,
-        "predict_time": 0.00389354198705405,
+        "mse": 26.309096128656847,
+        "rmse": 5.1292393323627286,
+        "mae": 2.9196713508705163,
+        "r2": 0.7109123311640209,
+        "refit_time": 0.5327560901641846,
+        "grid_time": 5.384801583000808,
+        "predict_time": 0.0036576249985955656,
         "best_params": {
-          "consequent": "RandomForestRegressor(random_state=16252329)",
+          "consequent": "RandomForestRegressor(max_depth=8, random_state=16252329)",
           "fuzzy_index": 2.0,
           "n_cluster": 5,
           "random_state": 16252329
@@ -562,23 +556,20 @@
         "n_features": 13,
         "grouped": false,
         "projection": {
-          "probe": {
-            "not_probeable": "grid value consequent=Ridge() does not survive a JSON round trip"
-          },
-          "n_jobs": 5
+          "skipped_budget": true
         }
       },
       "4": {
-        "mse": 11.859679878614442,
-        "rmse": 3.4437885937749493,
-        "mae": 2.5099762037021702,
-        "r2": 0.8596768596107873,
-        "refit_time": 2.331264019012451,
-        "grid_time": 8.395045916957315,
-        "predict_time": 0.004049875016789883,
+        "mse": 16.614735926434665,
+        "rmse": 4.076117751787191,
+        "mae": 2.6980147164250976,
+        "r2": 0.8034152737850151,
+        "refit_time": 0.03060126304626465,
+        "grid_time": 4.844722250010818,
+        "predict_time": 0.0004313749959692359,
         "best_params": {
-          "consequent": "RandomForestRegressor(random_state=16252329)",
-          "fuzzy_index": 2.0,
+          "consequent": "Ridge()",
+          "fuzzy_index": "auto",
           "n_cluster": 20,
           "random_state": 16252329
         },
@@ -587,10 +578,7 @@
         "n_features": 13,
         "grouped": false,
         "projection": {
-          "probe": {
-            "not_probeable": "grid value consequent=Ridge() does not survive a JSON round trip"
-          },
-          "n_jobs": 5
+          "skipped_budget": true
         }
       }
     },

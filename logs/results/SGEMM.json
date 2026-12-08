@@ -1305,6 +1305,96 @@
           }
         }
       }
+    },
+    "TSK": {
+      "1": {
+        "mse": 2487.8637945193536,
+        "rmse": 49.878490299119456,
+        "mae": 25.513996388577933,
+        "r2": 0.9812766773074761,
+        "refit_time": 52.368876218795776,
+        "grid_time": 2474.9742150839884,
+        "predict_time": 0.1823703749687411,
+        "best_params": {
+          "consequent": "RandomForestRegressor(max_depth=8, random_state=16252329)",
+          "fuzzy_index": 2.0,
+          "n_cluster": 5,
+          "random_state": 16252329
+        },
+        "n_train": 181200,
+        "n_test": 60400,
+        "n_features": 14,
+        "grouped": false,
+        "projection": {
+          "skipped_budget": true
+        }
+      },
+      "2": {
+        "mse": 2580.0672364320144,
+        "rmse": 50.79436225047042,
+        "mae": 25.738740950865594,
+        "r2": 0.9806221466909808,
+        "refit_time": 52.744221925735474,
+        "grid_time": 2489.6393490830087,
+        "predict_time": 0.1782537919934839,
+        "best_params": {
+          "consequent": "RandomForestRegressor(max_depth=8, random_state=16252329)",
+          "fuzzy_index": 2.0,
+          "n_cluster": 5,
+          "random_state": 16252329
+        },
+        "n_train": 181200,
+        "n_test": 60400,
+        "n_features": 14,
+        "grouped": false,
+        "projection": {
+          "skipped_budget": true
+        }
+      },
+      "3": {
+        "mse": 2511.1136071357014,
+        "rmse": 50.1110128328664,
+        "mae": 25.726065715597542,
+        "r2": 0.9817923642771108,
+        "refit_time": 52.55248498916626,
+        "grid_time": 2497.6942813749774,
+        "predict_time": 0.18428841599961743,
+        "best_params": {
+          "consequent": "RandomForestRegressor(max_depth=8, random_state=16252329)",
+          "fuzzy_index": 2.0,
+          "n_cluster": 5,
+          "random_state": 16252329
+        },
+        "n_train": 181200,
+        "n_test": 60400,
+        "n_features": 14,
+        "grouped": false,
+        "projection": {
+          "skipped_budget": true
+        }
+      },
+      "4": {
+        "mse": 2656.8804235437115,
+        "rmse": 51.54493596410526,
+        "mae": 26.09008826882509,
+        "r2": 0.9810162780316036,
+        "refit_time": 52.6062650680542,
+        "grid_time": 2485.1754311249824,
+        "predict_time": 0.1830474580056034,
+        "best_params": {
+          "consequent": "RandomForestRegressor(max_depth=8, random_state=16252329)",
+          "fuzzy_index": 2.0,
+          "n_cluster": 5,
+          "random_state": 16252329
+        },
+        "n_train": 181200,
+        "n_test": 60400,
+        "n_features": 14,
+        "grouped": false,
+        "projection": {
+          "skipped_budget": true
+        }
+      }
     }
   },
   "LESS-A": {
@@ -1338,20 +1428,6 @@
     "4": 82911.06532564505
   },
   "_skipped": {
-    "TSK": {
-      "1": {
-        "reason": "fuzzy c-means per candidate, n = 241,600, p = 14"
-      },
-      "2": {
-        "reason": "fuzzy c-means per candidate, n = 241,600, p = 14"
-      },
-      "3": {
-        "reason": "fuzzy c-means per candidate, n = 241,600, p = 14"
-      },
-      "4": {
-        "reason": "fuzzy c-means per candidate, n = 241,600, p = 14"
-      }
-    },
     "GPR": {
       "1": {
         "reason": "2 x 467 GB for the n x n kernel and its factor at n = 241,600"
@@ -1380,5 +1456,11 @@
         "reason": "rows x rules = 241,600 x 2^14 = 4.0e9"
       }
     }
+  },
+  "TSK": {
+    "1": 2487.8637945193536,
+    "2": 2580.0672364320144,
+    "3": 2511.1136071357014,
+    "4": 2656.8804235437115
   }
 }

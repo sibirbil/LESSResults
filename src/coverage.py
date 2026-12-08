@@ -36,9 +36,6 @@ EXCLUDED = {
     ("LOCR", "METRO"): "one weighted fit per test point, n = 48,204, p = 67",
     ("LOCR", "TWITTER"): "one weighted fit per test point, n = 583,250, p = 77",
     # TSK: fuzzy c-means and one rule set per grid candidate.
-    ("TSK", "BLOGFEEDBACK"): "fuzzy c-means per candidate, n = 60,021, p = 280",
-    ("TSK", "CTSLICES_GROUPED"): "fuzzy c-means per candidate, n = 53,500, p = 384",
-    ("TSK", "SGEMM"): "fuzzy c-means per candidate, n = 241,600, p = 14",
     ("TSK", "TWITTER"): "fuzzy c-means per candidate, n = 583,250, p = 77",
 }
 

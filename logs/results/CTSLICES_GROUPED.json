@@ -1069,6 +1069,96 @@
           }
         }
       }
+    },
+    "TSK": {
+      "1": {
+        "mse": 60.698474996355465,
+        "rmse": 7.790922602385129,
+        "mae": 4.6473968081673735,
+        "r2": 0.8819006078462754,
+        "refit_time": 627.379086971283,
+        "grid_time": 6079.8786433750065,
+        "predict_time": 0.2939151249593124,
+        "best_params": {
+          "consequent": "RandomForestRegressor(max_depth=8, random_state=16252329)",
+          "fuzzy_index": "auto",
+          "n_cluster": 5,
+          "random_state": 16252329
+        },
+        "n_train": 40138,
+        "n_test": 13362,
+        "n_features": 384,
+        "grouped": true,
+        "projection": {
+          "skipped_budget": true
+        }
+      },
+      "2": {
+        "mse": 78.3257385829324,
+        "rmse": 8.850182968895751,
+        "mae": 4.89445284426095,
+        "r2": 0.8438247150205701,
+        "refit_time": 2652.4256052970886,
+        "grid_time": 7900.077818666992,
+        "predict_time": 0.644500499998685,
+        "best_params": {
+          "consequent": "RandomForestRegressor(max_depth=8, random_state=16252329)",
+          "fuzzy_index": "auto",
+          "n_cluster": 20,
+          "random_state": 16252329
+        },
+        "n_train": 40136,
+        "n_test": 13364,
+        "n_features": 384,
+        "grouped": true,
+        "projection": {
+          "skipped_budget": true
+        }
+      },
+      "3": {
+        "mse": 80.65167562589124,
+        "rmse": 8.980627796868728,
+        "mae": 4.386972567993059,
+        "r2": 0.8439464617750962,
+        "refit_time": 618.8322851657867,
+        "grid_time": 5838.486899750016,
+        "predict_time": 0.2896587909781374,
+        "best_params": {
+          "consequent": "RandomForestRegressor(max_depth=8, random_state=16252329)",
+          "fuzzy_index": "auto",
+          "n_cluster": 5,
+          "random_state": 16252329
+        },
+        "n_train": 40080,
+        "n_test": 13420,
+        "n_features": 384,
+        "grouped": true,
+        "projection": {
+          "skipped_budget": true
+        }
+      },
+      "4": {
+        "mse": 63.27129691025347,
+        "rmse": 7.954325672880981,
+        "mae": 4.257060603177378,
+        "r2": 0.8636971207750431,
+        "refit_time": 3215.3562281131744,
+        "grid_time": 8446.31208737503,
+        "predict_time": 0.6538058330188505,
+        "best_params": {
+          "consequent": "RandomForestRegressor(max_depth=8, random_state=16252329)",
+          "fuzzy_index": 2.0,
+          "n_cluster": 20,
+          "random_state": 16252329
+        },
+        "n_train": 40146,
+        "n_test": 13354,
+        "n_features": 384,
+        "grouped": true,
+        "projection": {
+          "skipped_budget": true
+        }
+      }
     }
   },
   "LESS-A": {
@@ -1102,20 +1192,6 @@
     "4": 93.15463615561073
   },
   "_skipped": {
-    "TSK": {
-      "1": {
-        "reason": "fuzzy c-means per candidate, n = 53,500, p = 384"
-      },
-      "2": {
-        "reason": "fuzzy c-means per candidate, n = 53,500, p = 384"
-      },
-      "3": {
-        "reason": "fuzzy c-means per candidate, n = 53,500, p = 384"
-      },
-      "4": {
-        "reason": "fuzzy c-means per candidate, n = 53,500, p = 384"
-      }
-    },
     "LOCR": {
       "1": {
         "reason": "one weighted fit per test point, n = 53,500, p = 384"
@@ -1158,5 +1234,11 @@
         "reason": "2^384 rules for 384 features"
       }
     }
+  },
+  "TSK": {
+    "1": 60.698474996355465,
+    "2": 78.3257385829324,
+    "3": 80.65167562589124,
+    "4": 63.27129691025347
   }
 }
