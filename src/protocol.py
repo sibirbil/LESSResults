@@ -46,7 +46,9 @@ def check(result_dir: str, extra: dict | None = None) -> dict:
     if os.path.exists(path):
         with open(path) as f:
             was = json.load(f)
-        differing = {k: (was.get(k), now[k]) for k in now if was.get(k) != now[k]}
+        # A setting stored but no longer passed differs too.
+        differing = {k: (was.get(k), now.get(k)) for k in {**was, **now}
+                     if was.get(k) != now.get(k)}
         if differing:
             lines = "\n".join(f"    {k}: stored {old!r}, now {new!r}"
                               for k, (old, new) in differing.items())

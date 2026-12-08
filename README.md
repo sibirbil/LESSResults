@@ -29,6 +29,7 @@ synthetic heterogeneity experiment:
 | Directory | Study |
 |---|---|
 | `logs/results/` | comparison against the other methods (main table, rankings, statistical tests) |
+| `logs/results_less_tree8_n100_200/` | LESS-B with a single depth-8 tree as global model, number of iterations searched over {100, 200} |
 | `logs/ablation/` | ablation study |
 | `logs/incremental/` | local and global learners |
 | `logs/variants/` | subset selection and data splitting |
@@ -67,6 +68,7 @@ directory, so give a new directory to recompute from scratch:
 
 ```
 PYTHONPATH=. python main.py --no-budget --results-dir rerun
+PYTHONPATH=. python main.py --no-budget --results-dir rerun_tree8 --only LESS-B --less-global tree8 --less-n-estimators 100 200
 PYTHONPATH=. python script_funcs/anfis_test.py --results-dir rerun
 PYTHONPATH=. python script_funcs/ablation.py --results-dir rerun_ablation
 PYTHONPATH=. python script_funcs/incremental.py --results-dir rerun_incremental

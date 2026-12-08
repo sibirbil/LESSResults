@@ -61,6 +61,7 @@ from src.environments import environment_for
 from src.models.locreg import LocalRegression
 from src.models.magging import Magging
 from src.models.tsk import TSKRegressorPipeline
+from src.models.less_global import tree8
 from src.coverage import excluded
 from src.problems import ALL_PROBLEMS, ROW_IDENTITY, row_identity_groups
 from src.protocol import check as protocol_check
@@ -96,13 +97,22 @@ ap.add_argument("--budget-hours", type=float, default=20.0,
 ap.add_argument("--memory-cap-gb", type=float, default=default_memory_cap(),
                 help="the memory one cell may use; defaults to 60%% of this "
                      "machine's RAM")
+ap.add_argument("--less-global", choices=["xgboost", "tree8"], default="xgboost",
+                help="LESS global model: the package's xgboost forest, or one "
+                     "depth-8 tree (src/models/less_global.py)")
+ap.add_argument("--less-n-estimators", type=int, nargs="+", default=None,
+                help="also search LESS's number of iterations over these values")
 args = ap.parse_args()
 
 RESULT_DIR = os.path.join(LOG_DIR, args.results_dir)
 args.result_dir = RESULT_DIR
 os.makedirs(LOG_DIR, exist_ok=True)
 # Stops instead of appending if this directory was produced under other settings.
-protocol_check(RESULT_DIR, {"inner_cv": "same policy as the outer split"})
+protocol_check(RESULT_DIR, {"inner_cv": "same policy as the outer split",
+                             **({"less_global": args.less_global}
+                                if args.less_global != "xgboost" else {}),
+                             **({"less_n_estimators": args.less_n_estimators}
+                                if args.less_n_estimators else {})})
 
 logging.basicConfig(
     level=logging.INFO,
@@ -164,6 +174,9 @@ if __name__ == "__main__":
             groups = group_spec(DATA_PATH)
 
         cachedir = os.path.join(DATA_PATH, "cache")
+        less_global = tree8 if args.less_global == "tree8" else "xgboost"
+        less_iter = ({"n_estimators": args.less_n_estimators}
+                     if args.less_n_estimators else {})
 
         scores = defaultdict(list)
 
@@ -171,8 +184,8 @@ if __name__ == "__main__":
         # the cores, its candidates are independent, and nesting a library's own
         # threads inside the grid workers only makes them compete for cores.
         grid_models = [
-            ("LESS-B", LESSB_GRID, LESSBRegressor(local_n_jobs=1)),
-            ("LESS-A", LESSA_GRID, LESSARegressor(local_n_jobs=1)),
+            ("LESS-B", {**LESSB_GRID, **less_iter}, LESSBRegressor(local_n_jobs=1, global_estimator=less_global)),
+            ("LESS-A", {**LESSA_GRID, **less_iter}, LESSARegressor(local_n_jobs=1, global_estimator=less_global)),
             ("TSK", TSK_GRID, TSKRegressorPipeline(consequent=RandomForestRegressor())),
             ("RF", RF_GRID, RandomForestRegressor(n_jobs=1)),
             ("KNN", KNN_GRID, KNeighborsRegressor(n_jobs=1)),
