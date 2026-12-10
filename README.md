@@ -30,6 +30,7 @@ synthetic heterogeneity experiment:
 |---|---|
 | `logs/results/` | comparison against the other methods (main table, rankings, statistical tests) |
 | `logs/results_less_tree8_n100_200/` | LESS-B with a single depth-8 tree as global model, number of iterations searched over {100, 200} |
+| `logs/rf_trees/` | RF with 50 to 2500 trees at depth 8 (`mse`: test MSE of the first k trees on each outer fold) |
 | `logs/ablation/` | ablation study |
 | `logs/incremental/` | local and global learners |
 | `logs/variants/` | subset selection and data splitting |
@@ -59,6 +60,7 @@ PYTHONPATH=. python plot_funcs/plot_variants.py      # LESS variants
 PYTHONPATH=. python plot_funcs/timing_plot.py        # computation times
 PYTHONPATH=. python plot_funcs/plot_heterogeneity.py # synthetic heterogeneity
 PYTHONPATH=. python script_funcs/posthoc_table.py    # statistical tests
+PYTHONPATH=. python plot_funcs/rf_estimator_analysis.py # RF against its number of trees
 ```
 
 ## Rerunning the experiments
@@ -77,11 +79,12 @@ PYTHONPATH=. python script_funcs/timing.py --datasets energy housing ctslices ca
 PYTHONPATH=. python script_funcs/mag_environments.py
 PYTHONPATH=. python script_funcs/heterogeneity.py
 PYTHONPATH=. python script_funcs/heterogeneity.py --cv
+PYTHONPATH=. python script_funcs/rf_trees.py
 ```
 
-`timing.py`, `mag_environments.py` and `heterogeneity.py` write to
-`logs/timing/`, `logs/mag_env/` and `logs/heterogeneity/`; move those
-directories aside before rerunning them.
+`timing.py`, `mag_environments.py`, `heterogeneity.py` and `rf_trees.py` write
+to `logs/timing/`, `logs/mag_env/`, `logs/heterogeneity/` and `logs/rf_trees/`;
+move those directories aside before rerunning them.
 `main.py` and `anfis_test.py` run all 18 problems by default and skip the
 cells listed in `src/coverage.py`. Run `anfis_test.py` on its own: scikit-anfis
 writes a checkpoint with a fixed name to the working directory. The
