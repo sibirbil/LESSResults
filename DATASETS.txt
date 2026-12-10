@@ -1,0 +1,19 @@
+This record contains the 18 regression datasets used in the computational
+study of "Learning with Subset Stacking (LESS)". Extract datasetsR.zip at the
+root of the code repository (https://github.com/sibirbil/LESSResults) so that
+the CSV files sit in datasetsR/.
+
+Files: <name>.csv is the data of a problem; <name>_groups.csv holds the group
+labels used for grouped cross-validation folds; <name>_env.csv holds the
+environment labels used by Magging.
+
+Sources:
+- UCI Machine Learning Repository: abalone, airfoil, airquality, blogfeedback,
+  casp, ccpp, crime, ctslices, energy, metro, sgemm, twitter
+- StatLib: cadata, housing
+- Delve / LIBSVM: cpusmall
+- R package agridat 1.26: lasrosas, edwards
+- Global Soil Respiration Database (Jian et al., 2021): srdb
+
+The datasets were not created by the authors of this record. Each one remains
+under the terms of its original source; please cite the original sources.

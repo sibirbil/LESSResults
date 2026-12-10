@@ -10,7 +10,7 @@ The datasets are not stored in the repository. Download `datasetsR.zip` from the
 link below and extract it so that the CSV files sit in a `datasetsR/` folder at
 the repository root:
 
-https://1drv.ms/u/c/0b26aa4e19835550/IQCEN0mqxK_3TI87u5uZ_jvoAQj8fQPWWK9t2MeiRfxtcak?e=rkVz94
+https://doi.org/10.5281/zenodo.25064414
 
 ```
 LESSResults/
