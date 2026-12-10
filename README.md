@@ -61,6 +61,7 @@ PYTHONPATH=. python plot_funcs/timing_plot.py        # computation times
 PYTHONPATH=. python plot_funcs/plot_heterogeneity.py # synthetic heterogeneity
 PYTHONPATH=. python script_funcs/posthoc_table.py    # statistical tests
 PYTHONPATH=. python plot_funcs/rf_estimator_analysis.py # RF against its number of trees
+PYTHONPATH=. python plot_funcs/less_global_tree.py   # LESS-B with a single global tree
 ```
 
 ## Rerunning the experiments
