@@ -14,7 +14,6 @@ lightgbm==4.6.0
 scikit-pytsk==0.0.6
 ANFISpy==1.1.5
 qpsolvers[open_source_solvers]==4.8.1
-fastparquet==2024.11.0
 joblib==1.5.3
+psutil==7.2.2
 torch==2.8.0
-ipykernel==6.30.1
