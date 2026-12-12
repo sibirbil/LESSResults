@@ -46,11 +46,11 @@ def main():
     lines = []
     w = lines.append
 
-    w(f"veri seti: {n_problems}  |  kontrol: {BASE}  |  birim: fold ortalamasi, problem bazinda olcekli MSE")
+    w(f"datasets: {n_problems}  |  control: {BASE}  |  unit: fold mean, MSE scaled per problem")
     if dropped_problems:
-        w(f"suite disinda birakilanlar: {', '.join(dropped_problems)}")
+        w(f"left out of the suite: {', '.join(dropped_problems)}")
     cover = means.notna().sum().sort_values()
-    w("yontem kapsamasi: " + ", ".join(f"{m} {int(c)}/{n_problems}" for m, c in cover.items()))
+    w("method coverage: " + ", ".join(f"{m} {int(c)}/{n_problems}" for m, c in cover.items()))
     w("")
 
     # ---- step 1: Friedman, on the complete submatrix ------------------------
@@ -66,13 +66,13 @@ def main():
     p_F = 1 - fdist.cdf(F, df1, df2)
     avg = ranks.mean().sort_values()
 
-    w("ADIM 1 -- Friedman omnibus")
-    w(f"  siralanan yontemler ({k}): " + ", ".join(avg.index))
+    w("STEP 1 -- Friedman omnibus")
+    w(f"  ranked methods ({k}): " + ", ".join(avg.index))
     if excluded:
-        w(f"  eksik hucre nedeniyle siralamaya girmeyenler: {', '.join(excluded)}")
+        w(f"  not ranked because of missing cells: {', '.join(excluded)}")
     w(f"  chi2({k - 1}) = {chi2:.4f}, p = {p_omni:.3g}")
     w(f"  Iman-Davenport F({df1},{df2}) = {F:.4f}, p = {p_F:.3g}")
-    w("  ortalama siralar: " + ", ".join(f"{m}={v:.2f}" for m, v in avg.items()))
+    w("  average ranks: " + ", ".join(f"{m}={v:.2f}" for m, v in avg.items()))
     w("")
 
     # ---- step 2a / 2b: many-to-one against the control ----------------------
@@ -98,10 +98,10 @@ def main():
     p_t_holm[made] = holm([rows[i][3] for i in made])
     p_w_holm[made] = holm([rows[i][4] for i in made])
 
-    w(f"ADIM 2 -- {BASE}'ye karsi ikili karsilastirmalar   (Holm, {len(made)} karsilastirma uzerinden)")
-    w("  fark > 0  =>  LESS-B daha iyi")
+    w(f"STEP 2 -- pairwise comparisons against {BASE}   (Holm, over {len(made)} comparisons)")
+    w("  diff > 0  =>  LESS-B better")
     w("")
-    w(f"  {'yontem':8s} {'N':>3s} {'fark':>8s} | {'t: p':>8s} {'Holm':>8s} | {'W: p':>8s} {'Holm':>8s}")
+    w(f"  {'method':8s} {'N':>3s} {'diff':>8s} | {'t: p':>8s} {'Holm':>8s} | {'W: p':>8s} {'Holm':>8s}")
     w("  " + "-" * 62)
     for i, (m, n, diff, p_t, p_w) in enumerate(rows):
         dstr = f"{diff:8.4f}" if np.isfinite(diff) else "     N/A"
@@ -111,13 +111,13 @@ def main():
     missing = [r[0] for r in rows if not np.isfinite(r[3])]
     absent = [m for m in ORDER if m not in means.columns]
     if missing or absent:
-        w("  karsilastirilamayanlar: " + ", ".join(missing + absent) + " (yeterli hucre yok)")
+        w("  not compared: " + ", ".join(missing + absent) + " (too few cells)")
 
     text = "\n".join(lines)
     print(text)
     with open(OUT, "w") as f:
         f.write(text + "\n")
-    print(f"\nyazildi: {os.path.relpath(OUT, REPO_ROOT)}")
+    print(f"\nwritten: {os.path.relpath(OUT, REPO_ROOT)}")
 
 
 if __name__ == "__main__":

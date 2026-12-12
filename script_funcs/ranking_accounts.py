@@ -119,13 +119,13 @@ def block(title, ranks, note, lines):
     w(title)
     w("=" * 74)
     w(note)
-    w(f"  {ranks.shape[0]} veri x {ranks.shape[1]} yontem")
+    w(f"  {ranks.shape[0]} datasets x {ranks.shape[1]} methods")
     w(f"  Friedman chi2({ranks.shape[1] - 1}) = {stat:.4f}, p = {p_chi:.3g}")
     w(f"  Iman-Davenport F({df1},{df2}) = {F:.4f}, p = {p_F:.3g}")
-    w("  ortalama siralar: " + ", ".join(f"{m}={v:.2f}" for m, v in order.items()))
+    w("  average ranks: " + ", ".join(f"{m}={v:.2f}" for m, v in order.items()))
     w("")
-    w(f"  {BASE}'ye karsi (rank tabanli, Demsar many-to-one)")
-    w(f"  {'yontem':8s}{'sira':>7s}{'fark':>7s}{'z':>7s}{'p (B-Dunn)':>12s}{'p (Holm)':>10s}")
+    w(f"  against {BASE} (rank-based, Demsar many-to-one)")
+    w(f"  {'method':8s}{'rank':>7s}{'diff':>7s}{'z':>7s}{'p (B-Dunn)':>12s}{'p (Holm)':>10s}")
     w("  " + "-" * 51)
     for i, m in enumerate(others):
         w(f"  {m:8s}{avg[m]:7.2f}{avg[m] - avg[BASE]:7.2f}{z[i]:7.2f}"
@@ -144,28 +144,28 @@ def main():
     w = lines.append
     n = means.shape[0]
     cover = means.notna().sum().sort_values()
-    w(f"veri seti: {n}   kontrol: {BASE}   birim: fold ortalamasi, problem bazinda olcekli MSE")
-    w("kapsama: " + ", ".join(f"{m} {int(c)}/{n}" for m, c in cover.items()))
+    w(f"datasets: {n}   control: {BASE}   unit: fold mean, MSE scaled per problem")
+    w("coverage: " + ", ".join(f"{m} {int(c)}/{n}" for m, c in cover.items()))
 
     complete = means.dropna(axis=1)
     dropped = [c for c in means.columns if c not in complete.columns]
-    block("HESAP A -- yalnizca tam kosan yontemler",
+    block("ACCOUNT A -- only the methods run on every dataset",
           complete.rank(axis=1),
-          f"  disarida birakilanlar: {', '.join(dropped)}", lines)
+          f"  left out: {', '.join(dropped)}", lines)
 
-    block("HESAP B -- kosulamayan hucre en kotu sira",
+    block("ACCOUNT B -- a missing cell gets the worst rank",
           worst_rank_matrix(means),
-          "  eksik hucreler bloklarinin en kotu siralarini paylasiyor", lines)
+          "  missing cells share the worst ranks of their block", lines)
 
-    block("HESAP C -- kosulamayan hucre ortalama sira",
+    block("ACCOUNT C -- a missing cell gets the middle rank",
           mid_rank_matrix(means),
-          "  eksik hucreler bloklarinin orta sirasini aliyor, gozlenenler onun etrafina kaydiriliyor",
+          "  missing cells take the middle rank of their block, the observed ones are shifted around it",
           lines)
 
     T, dfree, p_sm = skillings_mack(means)
     w("")
     w("=" * 74)
-    w("SKILLINGS-MACK -- eksik bloklu tasarim icin omnibus (atama yok)")
+    w("SKILLINGS-MACK -- omnibus test for a design with missing blocks (no imputation)")
     w("=" * 74)
     w(f"  T = {T:.4f}, df = {dfree}, p = {p_sm:.3g}")
 
@@ -173,7 +173,7 @@ def main():
     print(text)
     with open(OUT, "w") as f:
         f.write(text + "\n")
-    print(f"\nyazildi: {os.path.relpath(OUT, REPO_ROOT)}")
+    print(f"\nwritten: {os.path.relpath(OUT, REPO_ROOT)}")
 
 
 if __name__ == "__main__":

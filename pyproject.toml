@@ -16,9 +16,6 @@ select = [
     "PL",     # pylint
 ]
 ignore = [
-    # Log messages contain Turkish text; these rules flag its letters as
-    # confusable with Latin lookalikes.
-    "RUF001", "RUF002", "RUF003",
     # The experiment drivers legitimately take many arguments, run long, and read
     # better with fold counts and thresholds written inline.
     "PLR0911",

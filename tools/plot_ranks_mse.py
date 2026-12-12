@@ -124,16 +124,16 @@ def main():
     fig.tight_layout()
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     fig.savefig(OUT, dpi=170, bbox_inches="tight")
-    print(f"yazildi: {OUT}  ({len(problems)} problem, {len(order)} yontem)")
+    print(f"written: {OUT}  ({len(problems)} problems, {len(order)} methods)")
 
-    print("\nortalama sira (kapsama):")
+    print("\naverage rank (coverage):")
     for m in order:
         wins = int((ranks[m] == 1).sum())
-        print(f"  {m:8s} {avg[m]:5.2f}  ({coverage[m]:2d} veri, {wins} birincilik)")
+        print(f"  {m:8s} {avg[m]:5.2f}  ({coverage[m]:2d} datasets, {wins} wins)")
     csv = OUT.replace("plots/main/", "logs/evidence/").replace(".png", ".csv")
     os.makedirs(os.path.dirname(csv), exist_ok=True)
     mse.to_csv(csv)
-    print(f"\nham tablo: {csv}")
+    print(f"\nraw table: {csv}")
 
 
 if __name__ == "__main__":

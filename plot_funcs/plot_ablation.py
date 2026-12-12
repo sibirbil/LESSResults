@@ -58,11 +58,11 @@ def _complete_problems(result_dir, n_arms=8, n_folds=4):
             # over the folds that did run
             out.append(name)
             if failed:
-                print(f"  {name}: {failed} hucre basarisiz, kalan fold'lardan cizildi")
+                print(f"  {name}: {failed} cells failed, drawn from the remaining folds")
         else:
             partial.append(f"{name} ({sum(cells.values())}/{n_arms * n_folds})")
     if partial:
-        print(f"  atlandi (eksik hucre): {', '.join(partial)}")
+        print(f"  skipped (missing cells): {', '.join(partial)}")
     return out
 
 
@@ -199,7 +199,7 @@ def plot_ablation_results(load_dir=ABLATION, save_dir="plots/ablation", save_plo
             fig.savefig(os.path.join(save_dir, f'ablation_{tag}_results.png'),
                         dpi=300, bbox_inches='tight')
         plt.close(fig)
-        print(f"  {title}: {len(problem_names)} veri tek sekilde")
+        print(f"  {title}: {len(problem_names)} datasets in one figure")
 
 if __name__ == "__main__":
     # Run the plotting function

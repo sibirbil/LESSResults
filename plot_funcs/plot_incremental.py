@@ -60,7 +60,7 @@ def _complete_problems(result_dir, n_arms=8, n_folds=4):
         else:
             partial.append(f"{name} ({sum(cells.values())}/{n_arms * n_folds})")
     if partial:
-        print(f"  atlandi (eksik hucre): {', '.join(partial)}")
+        print(f"  skipped (missing cells): {', '.join(partial)}")
     return out
 
 

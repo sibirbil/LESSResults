@@ -67,7 +67,7 @@ def load_observations(source: str) -> pd.DataFrame:
     partial = df[counts < 4][["problem", "model"]].drop_duplicates()
     if len(partial):
         names = ", ".join(f"{r.model}/{r.problem}" for r in partial.itertuples())
-        print(f"kismi hucre atlandi ({len(partial)}): {names}", file=sys.stderr)
+        print(f"partial cells dropped ({len(partial)}): {names}", file=sys.stderr)
     df = df[counts == 4]
     # Keep only the problems in the benchmark suite.
     from src.problems import ALL_PROBLEMS
@@ -273,13 +273,13 @@ def main() -> None:
     source = sys.argv[1] if len(sys.argv) > 1 else next(iter(SOURCES))
     if source not in SOURCES:
         raise SystemExit(
-            f"kaynak {' veya '.join(repr(k) for k in SOURCES)} olmali, verilen: {source}")
-    print(f"### kaynak: {source}\n")
+            f"source must be {' or '.join(repr(k) for k in SOURCES)}, got: {source}")
+    print(f"### source: {source}\n")
     df = load_observations(source)
     models = [m for m in SOURCES[source][2] if m in set(df["model"])]
     n_problems = df["problem"].nunique()
     print(
-        f"gozlem {len(df)} satir | {n_problems} veri seti | {len(models) + 1} yontem "
+        f"observations {len(df)} rows | {n_problems} datasets | {len(models) + 1} methods "
         f"| fold {sorted(df['fold'].unique())}"
     )
     missing = [
@@ -289,9 +289,9 @@ def main() -> None:
     ]
     if missing:
         print(
-            "eksik veri seti olan yontemler:",
-            ", ".join(f"{m} ({k} eksik)" for m, k in missing),
-            "-> dengesiz tasarim",
+            "methods with missing datasets:",
+            ", ".join(f"{m} ({k} missing)" for m, k in missing),
+            "-> unbalanced design",
         )
 
     # --- two-way additive model: all methods at once, fold-level observations
@@ -299,8 +299,8 @@ def main() -> None:
     sigma2 = fit.mse_resid
     df_resid = int(fit.df_resid)
     print(
-        f"\niki yonlu toplamsal model: sigma^2 = {sigma2:.6f}, "
-        f"artik serbestlik derecesi = {df_resid}"
+        f"\ntwo-way additive model: sigma^2 = {sigma2:.6f}, "
+        f"residual degrees of freedom = {df_resid}"
     )
 
     # contrasts nu_j - nu_1 straight out of the fitted parameters
@@ -332,13 +332,13 @@ def main() -> None:
     p_unadj = 2 * (1 - tdist.cdf(np.abs(tstats), df_resid))
 
     print(
-        f"Dunnett kritik degeri (simultane, %95) = {d_crit:.4f}   "
-        f"Bonferroni = {t_bonf:.4f}   duzeltmesiz = {t_unadj:.4f}"
+        f"Dunnett critical value (simultaneous, 95%) = {d_crit:.4f}   "
+        f"Bonferroni = {t_bonf:.4f}   unadjusted = {t_unadj:.4f}"
     )
-    print("\nPozitif fark = LESS-B daha iyi. Aralik 0'i icermiyorsa fark anlamli.\n")
+    print("\nPositive difference = LESS-B better. The difference is significant if the interval excludes 0.\n")
     print(
-        f"{'yontem':<8}{'fark':>9}{'simultane %95 CI':>24}{'p (sim)':>10}"
-        f"{'p (duzeltmesiz)':>17}   |  {'paired t: CI':>24}{'p':>10}"
+        f"{'method':<8}{'diff':>9}{'simultaneous 95% CI':>24}{'p (sim)':>10}"
+        f"{'p (unadjusted)':>17}   |  {'paired t: CI':>24}{'p':>10}"
     )
     print("-" * 118)
     for m, e, s, _ts, ps, pu in zip(valid, est, se, tstats, p_sim, p_unadj, strict=False):
@@ -351,38 +351,38 @@ def main() -> None:
             f" | [{cl:>9.4f},{cr:>8.4f}]{cp:>10.4f}{sig_old}"
         )
     print("-" * 118)
-    print("* = 0'i icermeyen aralik (anlamli). Sagdaki blok: esli t-testi (duzeltmesiz)")
+    print("* = interval excludes 0 (significant). Right block: paired t-test (unadjusted)")
 
     # --- (a) paired t-test against each method, Holm-adjusted
     praw = np.array([paired_t_current(df, m)[2] for m in valid])
     padj = holm(praw)
-    print(f"\n(a) esli t-testi + Holm duzeltmesi ({len(valid)} karsilastirma)")
-    print(f"{'yontem':<8}{'p (ham)':>10}{'p (Holm)':>10}   sonuc")
+    print(f"\n(a) paired t-test + Holm adjustment ({len(valid)} comparisons)")
+    print(f"{'method':<8}{'p (raw)':>10}{'p (Holm)':>10}   result")
     print("-" * 44)
     for m, pr, pa in zip(valid, praw, padj, strict=False):
-        print(f"{m:<8}{pr:>10.4f}{pa:>10.4f}   {'anlamli' if pa < 0.05 else '-'}")
+        print(f"{m:<8}{pr:>10.4f}{pa:>10.4f}   {'significant' if pa < 0.05 else '-'}")
 
     # --- (c) Friedman omnibus + Wilcoxon against each method, Holm-adjusted
     complete, ranks, dropped, stat, p_omni, others, praw_w = demsar_route(df, models)
     padj_w = holm(praw_w)
-    print("\n(c) DEMSAR (2006) YOLU: Friedman omnibus + Holm duzeltmeli Wilcoxon")
+    print("\n(c) DEMSAR (2006) ROUTE: Friedman omnibus + Holm-adjusted Wilcoxon")
     if dropped:
-        print(f"    siralama icin her veri setinde bulunmayanlar cikarildi: {', '.join(dropped)}")
+        print(f"    methods missing on some dataset were left out of the ranking: {', '.join(dropped)}")
     print(
         f"    Friedman: chi2 = {stat:.4f}, p = {p_omni:.6f} "
-        f"({'yontemler arasi fark var' if p_omni < 0.05 else 'omnibus reddedilemedi'})"
+        f"({'the methods differ' if p_omni < 0.05 else 'omnibus not rejected'})"
     )
     print(
-        "    ortalama siralar: "
+        "    average ranks: "
         + ", ".join(
             f"{c}={ranks[c].mean():.2f}"
             for c in sorted(complete.columns, key=lambda c: ranks[c].mean())
         )
     )
-    print(f"\n{'yontem':<8}{'p (ham)':>10}{'p (Holm)':>10}   sonuc")
+    print(f"\n{'method':<8}{'p (raw)':>10}{'p (Holm)':>10}   result")
     print("-" * 44)
     for m, pr, pa in zip(others, praw_w, padj_w, strict=False):
-        print(f"{m:<8}{pr:>10.4f}{pa:>10.4f}   {'anlamli' if pa < 0.05 else '-'}")
+        print(f"{m:<8}{pr:>10.4f}{pa:>10.4f}   {'significant' if pa < 0.05 else '-'}")
 
     # --- Demsar many-to-one post-hoc on average ranks, with permutation p-values
     r = demsar_many_to_one(df)
@@ -392,8 +392,8 @@ def main() -> None:
         f"{r['F_ID']:.4f}, p = {r['p_ID']:.3e}   Bonferroni-Dunn CD = {r['cd']:.4f}"
     )
     print(
-        f"\n{'yontem':<8}{'sira':>7}{'z':>8}{'p (B-Dunn)':>12}{'p (Holm)':>10}"
-        f"{'p (permutasyon)':>17}"
+        f"\n{'method':<8}{'rank':>7}{'z':>8}{'p (B-Dunn)':>12}{'p (Holm)':>10}"
+        f"{'p (permutation)':>17}"
     )
     print("-" * 62)
     order = np.argsort(r["z"])
@@ -403,7 +403,7 @@ def main() -> None:
             f"{r['p_bonf'][i]:>12.4f}{r['p_holm'][i]:>10.4f}{p_perm[i]:>17.5f}"
         )
     print("-" * 62)
-    print(f"permutasyon: {200_000} tekrar, tek adimli max-|z|, tohum {RANDOM_STATE}")
+    print(f"permutation: {200_000} draws, single-step max-|z|, seed {RANDOM_STATE}")
 
 
 if __name__ == "__main__":
